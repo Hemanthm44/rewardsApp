@@ -1,0 +1,969 @@
+---
+// No server-side logic needed on the index page — all interaction is client-side
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ΧΡΥΣΟΒΟΥΛΛΟΝ — The Golden Seal Reward Forge</title>
+
+  <!-- Cinzel: deeply Roman/Byzantine serif for display text -->
+  <!-- EB Garamond: refined Renaissance humanist for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════════
+       ROOT TOKENS — Byzantine Imperial Palette
+    ═══════════════════════════════════════════════ */
+    :root {
+      --gold-bright:    #F5C842;
+      --gold-mid:       #C9A020;
+      --gold-deep:      #8B6914;
+      --gold-shadow:    #4A3200;
+      --imperial-purple:#2A0A3C;
+      --imperial-mid:   #3D1260;
+      --crimson:        #7A1020;
+      --crimson-deep:   #3D0010;
+      --parchment:      #F0E8D0;
+      --parchment-dark: #D4C8A8;
+      --ink:            #1A0E05;
+      --smoke:          rgba(0,0,0,0.6);
+
+      --font-display:   'Cinzel Decorative', serif;
+      --font-serif:     'Cinzel', serif;
+      --font-body:      'EB Garamond', serif;
+
+      --border-ornate:  2px solid var(--gold-mid);
+      --radius:         4px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--imperial-purple);
+      background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(90, 30, 130, 0.5) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 90%, rgba(120, 16, 32, 0.4) 0%, transparent 60%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30 Z' fill='none' stroke='rgba(201,160,32,0.06)' stroke-width='1'/%3E%3Ccircle cx='30' cy='30' r='3' fill='rgba(201,160,32,0.04)'/%3E%3C/svg%3E");
+      min-height: 100vh;
+      color: var(--parchment);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════════════
+       LAYOUT CONTAINER
+    ═══════════════════════════════════════════════ */
+    .forge-container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       HEADER / IMPERIAL TITLE
+    ═══════════════════════════════════════════════ */
+    .imperial-header {
+      text-align: center;
+      padding: 56px 0 40px;
+      position: relative;
+    }
+
+    .imperial-header::before,
+    .imperial-header::after {
+      content: '';
+      display: block;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-mid), transparent);
+      margin: 16px auto;
+      width: 80%;
+    }
+
+    .header-eyebrow {
+      font-family: var(--font-serif);
+      font-size: 11px;
+      letter-spacing: 0.4em;
+      color: var(--gold-mid);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .header-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 6vw, 52px);
+      font-weight: 700;
+      color: var(--gold-bright);
+      text-shadow: 0 0 40px rgba(245, 200, 66, 0.3), 2px 2px 0 var(--gold-shadow);
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .header-greek {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      color: var(--gold-deep);
+      margin-bottom: 20px;
+    }
+
+    .header-subtitle {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--parchment-dark);
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ═══════════════════════════════════════════════
+       ORNAMENTAL DIVIDER
+    ═══════════════════════════════════════════════ */
+    .ornament {
+      text-align: center;
+      color: var(--gold-mid);
+      font-size: 22px;
+      margin: 32px 0;
+      letter-spacing: 0.3em;
+      opacity: 0.7;
+    }
+
+    /* ═══════════════════════════════════════════════
+       FORGE PANEL (main card)
+    ═══════════════════════════════════════════════ */
+    .forge-panel {
+      background: linear-gradient(160deg, rgba(42, 10, 60, 0.9) 0%, rgba(61, 18, 96, 0.85) 100%);
+      border: 1px solid var(--gold-deep);
+      border-radius: 2px;
+      padding: 40px 48px;
+      position: relative;
+      box-shadow:
+        0 0 0 1px rgba(201, 160, 32, 0.15),
+        0 0 60px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(245, 200, 66, 0.1);
+    }
+
+    /* Corner ornaments */
+    .forge-panel::before,
+    .forge-panel::after {
+      content: '✦';
+      position: absolute;
+      color: var(--gold-deep);
+      font-size: 18px;
+      opacity: 0.6;
+    }
+    .forge-panel::before { top: 12px; left: 16px; }
+    .forge-panel::after  { bottom: 12px; right: 16px; }
+
+    /* ═══════════════════════════════════════════════
+       SECTION LABELS
+    ═══════════════════════════════════════════════ */
+    .section-label {
+      font-family: var(--font-serif);
+      font-size: 10px;
+      letter-spacing: 0.5em;
+      color: var(--gold-mid);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::before,
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-deep));
+    }
+    .section-label::after {
+      background: linear-gradient(90deg, var(--gold-deep), transparent);
+    }
+
+    /* ═══════════════════════════════════════════════
+       FORM FIELDS
+    ═══════════════════════════════════════════════ */
+    .field-group {
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 12px;
+      letter-spacing: 0.25em;
+      color: var(--gold-mid);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid var(--gold-deep);
+      border-radius: var(--radius);
+      color: var(--parchment);
+      font-family: var(--font-body);
+      font-size: 16px;
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      resize: vertical;
+    }
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+      color: rgba(240, 232, 208, 0.3);
+      font-style: italic;
+    }
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--gold-mid);
+      box-shadow: 0 0 0 2px rgba(201, 160, 32, 0.2), 0 0 20px rgba(201, 160, 32, 0.08);
+    }
+
+    textarea { min-height: 90px; }
+
+    /* ═══════════════════════════════════════════════
+       DIFFICULTY SELECTOR
+    ═══════════════════════════════════════════════ */
+    .difficulty-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .difficulty-btn {
+      flex: 1;
+      min-width: 100px;
+      padding: 10px 8px;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--gold-deep);
+      border-radius: var(--radius);
+      color: var(--parchment-dark);
+      font-family: var(--font-serif);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+    .difficulty-btn:hover { border-color: var(--gold-mid); color: var(--gold-bright); }
+    .difficulty-btn.active {
+      background: rgba(201, 160, 32, 0.15);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(245, 200, 66, 0.15);
+    }
+
+    /* ═══════════════════════════════════════════════
+       CHARACTER SELECTOR — 5 archetype cards
+    ═══════════════════════════════════════════════ */
+    .character-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .character-grid { grid-template-columns: repeat(3, 1fr); }
+      .forge-panel { padding: 28px 20px; }
+    }
+
+    .char-card {
+      position: relative;
+      cursor: pointer;
+      text-align: center;
+      padding: 16px 8px 12px;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--gold-deep);
+      border-radius: var(--radius);
+      transition: all 0.25s;
+      user-select: none;
+    }
+    .char-card:hover {
+      border-color: var(--gold-mid);
+      background: rgba(201, 160, 32, 0.07);
+      transform: translateY(-2px);
+    }
+    .char-card.selected {
+      border-color: var(--gold-bright);
+      background: rgba(201, 160, 32, 0.14);
+      box-shadow: 0 0 20px rgba(245, 200, 66, 0.18), inset 0 1px 0 rgba(245,200,66,0.1);
+    }
+    .char-card.selected .char-glyph { color: var(--gold-bright); text-shadow: 0 0 16px rgba(245,200,66,0.6); }
+
+    .char-glyph {
+      font-size: 28px;
+      display: block;
+      color: var(--gold-mid);
+      margin-bottom: 8px;
+      transition: all 0.25s;
+      line-height: 1;
+    }
+    .char-name {
+      font-family: var(--font-serif);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--gold-mid);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .char-subtitle {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: 11px;
+      color: var(--parchment-dark);
+      opacity: 0.7;
+    }
+
+    /* Selected indicator */
+    .char-card.selected::after {
+      content: '✦';
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 8px;
+      color: var(--gold-bright);
+    }
+
+    /* ═══════════════════════════════════════════════
+       FORGE BUTTON
+    ═══════════════════════════════════════════════ */
+    .forge-btn {
+      width: 100%;
+      padding: 18px 32px;
+      margin-top: 8px;
+      background: linear-gradient(180deg, var(--gold-mid) 0%, var(--gold-deep) 100%);
+      border: 1px solid var(--gold-bright);
+      border-radius: var(--radius);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .forge-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+      transition: left 0.5s;
+    }
+    .forge-btn:hover::before { left: 100%; }
+    .forge-btn:hover {
+      background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold-mid) 100%);
+      box-shadow: 0 0 30px rgba(245, 200, 66, 0.3);
+    }
+    .forge-btn:active { transform: scale(0.99); }
+    .forge-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: linear-gradient(180deg, var(--gold-deep) 0%, var(--gold-shadow) 100%);
+    }
+
+    /* ═══════════════════════════════════════════════
+       STATUS / LOADING
+    ═══════════════════════════════════════════════ */
+    .forge-status {
+      display: none;
+      text-align: center;
+      padding: 24px 0 8px;
+    }
+    .forge-status.visible { display: block; }
+
+    .status-text {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--gold-mid);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.45; }
+    }
+
+    .loading-bar {
+      height: 2px;
+      background: var(--gold-shadow);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 0 auto;
+      max-width: 320px;
+    }
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), var(--gold-deep));
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      transition: width 0.4s;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESULT — THE COIN REVEAL
+    ═══════════════════════════════════════════════ */
+    .result-panel {
+      display: none;
+      margin-top: 40px;
+      text-align: center;
+      animation: revealResult 0.8s ease forwards;
+    }
+    .result-panel.visible { display: block; }
+
+    @keyframes revealResult {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .result-header {
+      font-family: var(--font-serif);
+      font-size: 11px;
+      letter-spacing: 0.5em;
+      color: var(--gold-mid);
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .coin-frame {
+      display: inline-block;
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    /* Outer decorative ring */
+    .coin-frame::before {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-deep);
+      box-shadow: 0 0 0 1px rgba(201,160,32,0.1), 0 0 40px rgba(245,200,66,0.1);
+    }
+
+    .coin-image {
+      display: block;
+      width: 360px;
+      height: 360px;
+      max-width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow:
+        0 0 0 3px var(--gold-deep),
+        0 0 0 6px var(--gold-shadow),
+        0 12px 60px rgba(0,0,0,0.6),
+        0 0 80px rgba(245,200,66,0.12);
+    }
+
+    .coin-caption {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: 16px;
+      color: var(--parchment-dark);
+      margin-bottom: 8px;
+    }
+    .coin-date {
+      font-family: var(--font-serif);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: var(--gold-deep);
+      text-transform: uppercase;
+    }
+
+    /* Download button */
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      padding: 12px 28px;
+      background: transparent;
+      border: 1px solid var(--gold-deep);
+      border-radius: var(--radius);
+      color: var(--gold-mid);
+      font-family: var(--font-serif);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .download-btn:hover {
+      border-color: var(--gold-mid);
+      color: var(--gold-bright);
+      background: rgba(201,160,32,0.08);
+    }
+
+    /* Forge again button */
+    .forge-again-btn {
+      display: block;
+      margin: 16px auto 0;
+      padding: 10px 24px;
+      background: transparent;
+      border: 1px solid rgba(201,160,32,0.25);
+      border-radius: var(--radius);
+      color: var(--gold-deep);
+      font-family: var(--font-serif);
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .forge-again-btn:hover { border-color: var(--gold-deep); color: var(--gold-mid); }
+
+    /* ═══════════════════════════════════════════════
+       ERROR STATE
+    ═══════════════════════════════════════════════ */
+    .error-message {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 18px;
+      background: rgba(122, 16, 32, 0.25);
+      border: 1px solid var(--crimson);
+      border-radius: var(--radius);
+      color: #E88;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-style: italic;
+    }
+    .error-message.visible { display: block; }
+
+    /* ═══════════════════════════════════════════════
+       PROMPT PREVIEW (collapsible dev tool)
+    ═══════════════════════════════════════════════ */
+    .prompt-details {
+      margin-top: 24px;
+    }
+    .prompt-details summary {
+      font-family: var(--font-serif);
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      color: var(--gold-deep);
+      text-transform: uppercase;
+      cursor: pointer;
+      list-style: none;
+      padding: 8px 0;
+      border-top: 1px solid rgba(201,160,32,0.15);
+    }
+    .prompt-details summary::-webkit-details-marker { display: none; }
+    .prompt-details summary::before { content: '+ '; }
+    details[open] .prompt-details summary::before { content: '− '; }
+
+    .prompt-text {
+      margin-top: 12px;
+      padding: 16px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(201,160,32,0.1);
+      border-radius: var(--radius);
+      font-family: monospace;
+      font-size: 12px;
+      color: rgba(240,232,208,0.5);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    /* ═══════════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════════ */
+    .imperial-footer {
+      text-align: center;
+      padding: 40px 0 24px;
+      font-family: var(--font-serif);
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      color: var(--gold-shadow);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+<div class="forge-container">
+
+  <!-- ══════════════════════════════════
+       IMPERIAL HEADER
+  ══════════════════════════════════ -->
+  <header class="imperial-header">
+    <p class="header-eyebrow">Officina Monetae Constantinopolitanae</p>
+    <h1 class="header-title">The Reward Forge</h1>
+    <p class="header-greek">ΧΡΥΣΟΒΟΥΛΛΟΝ · ΒΥΖΑΝΤΙΝΟΝ</p>
+    <p class="header-subtitle">
+      Strike your achievements into eternal gold. Each task completed is
+      immortalised as a Byzantine solidus — minted in the ancient tradition.
+    </p>
+  </header>
+
+  <div class="ornament">✦ ✦ ✦</div>
+
+  <!-- ══════════════════════════════════
+       FORGE PANEL
+  ══════════════════════════════════ -->
+  <main class="forge-panel" id="forgePanelMain">
+
+    <p class="section-label">I · The Achievement</p>
+
+    <div class="field-group">
+      <label for="taskTitle">Title of the Deed</label>
+      <input
+        type="text"
+        id="taskTitle"
+        placeholder="e.g. Completed the Quarterly Campaign Strategy"
+        maxlength="80"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="field-group">
+      <label for="taskDescription">Description of the Endeavour</label>
+      <textarea
+        id="taskDescription"
+        placeholder="Describe what was accomplished, the challenge overcome, or the value created..."
+        maxlength="300"
+      ></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>Difficulty of the Trial</label>
+      <div class="difficulty-row" id="difficultyRow">
+        <button class="difficulty-btn active" data-value="novice">Novice</button>
+        <button class="difficulty-btn" data-value="adept">Adept</button>
+        <button class="difficulty-btn" data-value="master">Master</button>
+        <button class="difficulty-btn" data-value="legendary">Legendary</button>
+      </div>
+    </div>
+
+    <div class="ornament" style="margin: 28px 0;">· · ·</div>
+
+    <p class="section-label">II · The Character</p>
+
+    <div class="field-group">
+      <label>Choose Your Archetype</label>
+      <div class="character-grid" id="characterGrid">
+
+        <div class="char-card" data-char="imperator">
+          <span class="char-glyph">👑</span>
+          <span class="char-name">Imperator</span>
+          <span class="char-subtitle">The Emperor</span>
+        </div>
+
+        <div class="char-card" data-char="strategos">
+          <span class="char-glyph">⚔️</span>
+          <span class="char-name">Strategos</span>
+          <span class="char-subtitle">The General</span>
+        </div>
+
+        <div class="char-card" data-char="logothetes">
+          <span class="char-glyph">📜</span>
+          <span class="char-name">Logothetes</span>
+          <span class="char-subtitle">The Scholar</span>
+        </div>
+
+        <div class="char-card" data-char="chrysourges">
+          <span class="char-glyph">⚒️</span>
+          <span class="char-name">Chrysourges</span>
+          <span class="char-subtitle">The Goldsmith</span>
+        </div>
+
+        <div class="char-card" data-char="droungarios">
+          <span class="char-glyph">🧭</span>
+          <span class="char-name">Droungarios</span>
+          <span class="char-subtitle">The Navigator</span>
+        </div>
+
+      </div>
+    </div>
+
+    <button class="forge-btn" id="forgeBtn" disabled>
+      ✦ Strike the Coin ✦
+    </button>
+
+    <!-- Loading state -->
+    <div class="forge-status" id="forgeStatus">
+      <p class="status-text" id="statusText">Heating the forge...</p>
+      <div class="loading-bar">
+        <div class="loading-bar-fill" id="loadingFill"></div>
+      </div>
+    </div>
+
+    <!-- Error message -->
+    <div class="error-message" id="errorMsg"></div>
+
+    <!-- Prompt preview (developer / transparency tool) -->
+    <details class="prompt-details" id="promptDetails" style="display:none">
+      <summary>View Generated Prompt</summary>
+      <pre class="prompt-text" id="promptPreview"></pre>
+    </details>
+
+  </main>
+
+  <!-- ══════════════════════════════════
+       RESULT PANEL
+  ══════════════════════════════════ -->
+  <section class="result-panel" id="resultPanel">
+    <p class="result-header">✦ Your Badge Has Been Struck ✦</p>
+
+    <div class="coin-frame">
+      <img class="coin-image" id="coinImage" src="" alt="Byzantine reward coin" />
+    </div>
+
+    <p class="coin-caption" id="coinCaption"></p>
+    <p class="coin-date" id="coinDate"></p>
+
+    <br/>
+    <a class="download-btn" id="downloadBtn" download="badge.png">
+      ↓ &nbsp; Download Seal
+    </a>
+
+    <button class="forge-again-btn" id="forgeAgainBtn">
+      ✦ Forge Another ✦
+    </button>
+  </section>
+
+</div>
+
+<!-- ══════════════════════════════════
+     FOOTER
+══════════════════════════════════ -->
+<footer class="imperial-footer">
+  <p>Officina · Constantinopolis · In Nomine Dei · ΧΡΥΣΟΒΟΥΛΛΟΝ</p>
+</footer>
+
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════════ */
+let selectedCharacter = null;
+let selectedDifficulty = 'novice';
+
+/* ═══════════════════════════════════════════════════════════════
+   ELEMENTS
+═══════════════════════════════════════════════════════════════ */
+const taskTitle       = document.getElementById('taskTitle');
+const taskDescription = document.getElementById('taskDescription');
+const characterGrid   = document.getElementById('characterGrid');
+const difficultyRow   = document.getElementById('difficultyRow');
+const forgeBtn        = document.getElementById('forgeBtn');
+const forgeStatus     = document.getElementById('forgeStatus');
+const statusText      = document.getElementById('statusText');
+const loadingFill     = document.getElementById('loadingFill');
+const errorMsg        = document.getElementById('errorMsg');
+const resultPanel     = document.getElementById('resultPanel');
+const coinImage       = document.getElementById('coinImage');
+const coinCaption     = document.getElementById('coinCaption');
+const coinDate        = document.getElementById('coinDate');
+const downloadBtn     = document.getElementById('downloadBtn');
+const forgeAgainBtn   = document.getElementById('forgeAgainBtn');
+const promptDetails   = document.getElementById('promptDetails');
+const promptPreview   = document.getElementById('promptPreview');
+
+/* ═══════════════════════════════════════════════════════════════
+   FORGE BUTTON STATE MANAGER
+═══════════════════════════════════════════════════════════════ */
+function updateForgeBtn() {
+  const canForge =
+    taskTitle.value.trim().length > 2 &&
+    taskDescription.value.trim().length > 5 &&
+    selectedCharacter !== null;
+  forgeBtn.disabled = !canForge;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CHARACTER SELECTION
+═══════════════════════════════════════════════════════════════ */
+characterGrid.addEventListener('click', (e) => {
+  const card = e.target.closest('.char-card');
+  if (!card) return;
+
+  document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selectedCharacter = card.dataset.char;
+  updateForgeBtn();
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   DIFFICULTY SELECTION
+═══════════════════════════════════════════════════════════════ */
+difficultyRow.addEventListener('click', (e) => {
+  const btn = e.target.closest('.difficulty-btn');
+  if (!btn) return;
+  document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedDifficulty = btn.dataset.value;
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   FORM EVENTS
+═══════════════════════════════════════════════════════════════ */
+taskTitle.addEventListener('input', updateForgeBtn);
+taskDescription.addEventListener('input', updateForgeBtn);
+
+/* ═══════════════════════════════════════════════════════════════
+   LOADING PROGRESS SIMULATION
+═══════════════════════════════════════════════════════════════ */
+const LOADING_STEPS = [
+  { delay: 0,    pct: 5,   msg: 'Heating the forge...' },
+  { delay: 600,  pct: 20,  msg: 'Composing the inscription...' },
+  { delay: 1800, pct: 40,  msg: 'Preparing the gold alloy...' },
+  { delay: 4000, pct: 65,  msg: 'Striking the die...' },
+  { delay: 7000, pct: 82,  msg: 'Engraving the reverse...' },
+  { delay: 11000,pct: 92,  msg: 'Cooling in the treasury...' },
+];
+
+let loadingTimers = [];
+
+function startLoading() {
+  loadingTimers.forEach(clearTimeout);
+  loadingTimers = [];
+  loadingFill.style.width = '0%';
+
+  LOADING_STEPS.forEach(({ delay, pct, msg }) => {
+    const t = setTimeout(() => {
+      loadingFill.style.width = pct + '%';
+      statusText.textContent = msg;
+    }, delay);
+    loadingTimers.push(t);
+  });
+}
+
+function finishLoading() {
+  loadingTimers.forEach(clearTimeout);
+  loadingFill.style.width = '100%';
+  statusText.textContent = 'The seal is struck.';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FORGE — main action
+═══════════════════════════════════════════════════════════════ */
+forgeBtn.addEventListener('click', async () => {
+  const title = taskTitle.value.trim();
+  const desc  = taskDescription.value.trim();
+
+  if (!title || !desc || !selectedCharacter) return;
+
+  // Reset UI
+  setError('');
+  resultPanel.classList.remove('visible');
+  forgeBtn.disabled = true;
+  forgeStatus.classList.add('visible');
+  promptDetails.style.display = 'none';
+  startLoading();
+
+  try {
+    const payload = {
+      taskTitle:       title,
+      taskDescription: desc,
+      characterId:     selectedCharacter,
+      difficulty:      selectedDifficulty,
+    };
+
+    const res = await fetch('/api/generate', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      let errText = `Server error ${res.status}`;
+      try {
+        const json = await res.json();
+        errText = json.error || errText;
+      } catch {}
+      throw new Error(errText);
+    }
+
+    // Blob from the image response
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+
+    finishLoading();
+
+    // Small pause before reveal
+    await new Promise(r => setTimeout(r, 400));
+
+    // Build caption from response headers or state
+    const charNames = {
+      imperator:   'Imperator — The Emperor',
+      strategos:   'Strategos — The General',
+      logothetes:  'Logothetes — The Scholar',
+      chrysourges: 'Chrysourges — The Goldsmith',
+      droungarios: 'Droungarios — The Navigator',
+    };
+
+    const today = new Date().toLocaleDateString('en-GB', {
+      day: '2-digit', month: 'long', year: 'numeric'
+    });
+
+    coinImage.src        = url;
+    coinCaption.textContent = `${title} · ${charNames[selectedCharacter]}`;
+    coinDate.textContent    = `Struck ${today} · ${selectedDifficulty.toUpperCase()} TRIAL`;
+    downloadBtn.href        = url;
+    downloadBtn.download    = `badge-${selectedCharacter}-${Date.now()}.png`;
+
+    forgeStatus.classList.remove('visible');
+    resultPanel.classList.add('visible');
+    resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (err) {
+    finishLoading();
+    forgeStatus.classList.remove('visible');
+    setError(`The forge has failed: ${err.message}`);
+    forgeBtn.disabled = false;
+    updateForgeBtn();
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   FORGE AGAIN
+═══════════════════════════════════════════════════════════════ */
+forgeAgainBtn.addEventListener('click', () => {
+  resultPanel.classList.remove('visible');
+  updateForgeBtn();
+  document.getElementById('forgePanelMain').scrollIntoView({ behavior: 'smooth' });
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   ERROR HELPER
+═══════════════════════════════════════════════════════════════ */
+function setError(msg) {
+  if (msg) {
+    errorMsg.textContent = msg;
+    errorMsg.classList.add('visible');
+  } else {
+    errorMsg.classList.remove('visible');
+    errorMsg.textContent = '';
+  }
+}
+</script>
+
+</body>
+</html>
